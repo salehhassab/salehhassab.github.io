@@ -3,6 +3,7 @@
 
   var TERMS = window.TERMS || [];
   var RESEARCH = window.RESEARCH || [];
+  var FAWAID = window.FAWAID || [];
   var SITE = window.SITE || { title: "الثقافة الإسلامية", subtitle: "موسوعة ثقافية وأبحاث", tagline: "", bio: "", email: "" };
   var app = document.getElementById("app");
 
@@ -56,7 +57,7 @@
   function termCard(t) {
     return '<a class="card" href="#term-' + esc(t.id) + '">' +
       '<div class="term-title">' + esc(t.term) + "</div>" +
-      '<div class="term-foreign">' + esc(t.foreign) + "</div>" +
+      (t.foreign ? '<div class="term-foreign">' + esc(t.foreign) + "</div>" : "") +
       "<p>" + esc(t.summary) + "</p>" +
       '<div class="chips"><span class="tag">' + esc(t.field) + "</span></div>" +
       "</a>";
@@ -79,6 +80,20 @@
       "</div></article>";
   }
 
+  function faidaCard(f) {
+    return '<a class="card faida-card" href="#faida-' + esc(f.id) + '">' +
+      '<div class="faida-num">' + esc(f.id) + "</div>" +
+      '<div class="term-title">' + esc(f.title) + "</div>" +
+      "<p>" + esc(String(f.text).split(/\n\s*\n/)[0]) + "</p>" +
+      "</a>";
+  }
+
+  function listBlock(title, items) {
+    if (!items || !items.length) return "";
+    return "<h2>" + esc(title) + "</h2><ul class=\"paper-points\">" +
+      items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>";
+  }
+
   function setTitle(t) {
     document.title = (t ? t + " — " : "") + SITE.title;
   }
@@ -98,12 +113,12 @@
           (SITE.subtitle ? '<p class="hero-sub">' + esc(SITE.subtitle) + "</p>" : "") +
           '<p class="lead">' + esc(SITE.tagline) + "</p>" +
           '<form class="search" id="home-search" role="search">' +
-            '<input type="search" id="home-q" placeholder="ابحث عن مصطلح… مثل: هوية، تراث، Culture" aria-label="البحث في الموسوعة">' +
+            '<input type="search" id="home-q" placeholder="ابحث عن مدخل… مثل: استعراب، تنصير، مقدسي" aria-label="البحث في الموسوعة">' +
           "</form>" +
           '<div class="stats">' +
-            '<div class="stat"><b>' + TERMS.length + "</b><span>مصطلحاً</span></div>" +
+            '<div class="stat"><b>' + TERMS.length + "</b><span>مدخلًا</span></div>" +
             '<div class="stat"><b>' + RESEARCH.length + "</b><span>أبحاث</span></div>" +
-            '<div class="stat"><b>' + Object.keys(fields).length + "</b><span>حقول معرفية</span></div>" +
+            '<div class="stat"><b>' + FAWAID.length + "</b><span>فائدة</span></div>" +
           "</div>" +
         "</div>" +
         (featured ?
@@ -120,7 +135,11 @@
       latest.map(paperItem).join("") +
 
       '<div class="section-head"><h2>من الموسوعة</h2><a href="#encyclopedia">تصفّح الموسوعة ←</a></div>' +
-      '<div class="grid">' + sortedTerms().slice(0, 6).map(termCard).join("") + "</div>";
+      '<div class="grid">' + sortedTerms().slice(0, 6).map(termCard).join("") + "</div>" +
+
+      (FAWAID.length ?
+        '<div class="section-head"><h2>فوائد علمية</h2><a href="#fawaid">كل الفوائد ←</a></div>' +
+        '<div class="grid">' + FAWAID.slice(0, 3).map(faidaCard).join("") + "</div>" : "");
 
     document.getElementById("home-search").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -229,7 +248,7 @@
       '<div class="crumbs"><a href="#">الرئيسية</a> / <a href="#encyclopedia">الموسوعة</a> / ' + esc(t.term) + "</div>" +
       '<div class="entry">' +
         "<article>" +
-          '<header class="entry-head"><h1>' + esc(t.term) + '</h1><div class="foreign">' + esc(t.foreign) + "</div></header>" +
+          '<header class="entry-head"><h1>' + esc(t.term) + "</h1>" + (t.foreign ? '<div class="foreign">' + esc(t.foreign) + "</div>" : "") + "</header>" +
           '<p class="summary">' + esc(t.summary) + "</p>" +
           '<div class="body">' + paragraphs(t.body) + "</div>" +
           (related.length ?
@@ -237,12 +256,12 @@
           (papers.length ?
             '<section class="block"><h2>أبحاث تتناول هذا المصطلح</h2>' + papers.map(paperItem).join("") + "</section>" : "") +
           ((t.sources || []).length ?
-            '<section class="block"><h2>المراجع</h2><ol class="sources">' +
+            '<section class="block"><h2>المصدر</h2><ol class="sources">' +
               t.sources.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></section>" : "") +
         "</article>" +
         '<aside class="side">' +
           "<dl>" +
-            "<dt>المقابل الأجنبي</dt><dd dir=\"ltr\" style=\"text-align:right\">" + esc(t.foreign) + "</dd>" +
+            (t.foreign ? "<dt>المقابل الأجنبي</dt><dd dir=\"ltr\" style=\"text-align:right\">" + esc(t.foreign) + "</dd>" : "") +
             (t.root ? '<dt>الجذر</dt><dd class="root">' + esc(t.root) + "</dd>" : "") +
             '<dt>الحقل المعرفي</dt><dd><span class="tag">' + esc(t.field) + "</span></dd>" +
           "</dl>" +
@@ -299,20 +318,59 @@
     var p = byId(RESEARCH, id);
     if (!p) return viewNotFound();
     setTitle(p.title);
+    var fs = FAWAID.filter(function (f) { return f.paper === p.id; });
     app.innerHTML =
       '<div class="crumbs"><a href="#">الرئيسية</a> / <a href="#research">الأبحاث</a></div>' +
-      '<article style="max-width:780px">' +
+      '<article class="paper-page">' +
         '<header class="entry-head"><h1 style="font-size:2.1rem">' + esc(p.title) + "</h1>" +
-          '<div class="muted">' + esc(p.venue) + " — " + esc(p.year) + "</div></header>" +
-        "<h2>الملخص</h2><p>" + esc(p.abstract) + "</p>" +
+          '<div class="muted">' + esc(p.venue) + (p.pages ? "، ص" + esc(p.pages) : "") + "</div></header>" +
+        '<p class="muted small">' + esc(p.pagesNote || "أرقام الصفحات بين القوسين هي صفحات البحث في المجلة التي نُشر فيها.") + "</p>" +
+        (p.problem ? "<h2>الإشكالية</h2><p>" + esc(p.problem) + "</p>" : "<h2>الملخص</h2><p>" + esc(p.abstract) + "</p>") +
+        (p.method ? "<h2>المنهج</h2><p>" + esc(p.method) + "</p>" : "") +
+        listBlock("أبرز الأفكار", p.ideas) +
+        (p.results ? "<h2>النتائج والتوصيات</h2><p>" + esc(p.results) + "</p>" : "") +
         ((p.keywords || []).length ? '<h2 style="font-size:1.2rem">الكلمات المفتاحية</h2><div class="chips">' +
           p.keywords.map(function (k) { return '<span class="tag">' + esc(k) + "</span>"; }).join("") + "</div>" : "") +
-        ((p.terms || []).length ? '<section class="block"><h2>مصطلحات من الموسوعة</h2><div class="grid">' +
+        (p.citation ? '<section class="block"><h2>التوثيق</h2><div class="cite-box">' + esc(p.citation) + "</div></section>" : "") +
+        ((p.terms || []).length ? '<section class="block"><h2>مداخل موسوعية من هذا البحث</h2><div class="grid">' +
           p.terms.map(function (tid) { var t = byId(TERMS, tid); return t ? termCard(t) : ""; }).join("") + "</div></section>" : "") +
-        '<div class="block">' +
-          (p.pdf ? '<a class="btn primary" href="' + esc(p.pdf) + '">تحميل البحث (PDF)</a>' :
-                   '<span class="muted">سيُضاف رابط ملف البحث هنا.</span>') +
-        "</div>" +
+        (fs.length ? '<section class="block"><h2>فوائد من هذا البحث</h2><div class="grid">' + fs.map(faidaCard).join("") + "</div></section>" : "") +
+        (p.pdf ? '<div class="block"><a class="btn primary" href="' + esc(p.pdf) + '">تحميل البحث (PDF)</a></div>' : "") +
+      "</article>";
+  }
+
+  function viewFawaid() {
+    setTitle("فوائد علمية");
+    var groups = [];
+    FAWAID.forEach(function (f) { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
+    app.innerHTML =
+      '<div class="crumbs"><a href="#">الرئيسية</a> / فوائد</div>' +
+      "<h1>فوائد علمية</h1>" +
+      '<p class="muted">الفائدة نتيجة أو تعريف أو قاعدة في فقرة واحدة، مستخرجة من خاتمة البحث أو متنه بلفظ قريب من لفظ الباحث، ومعها إحالتها إلى البحث والمجلة والصفحة.</p>' +
+      groups.map(function (g) {
+        return '<section class="letter-group"><h2 class="group-head">' + esc(g) + "</h2>" +
+          '<div class="grid">' + FAWAID.filter(function (f) { return f.group === g; }).map(faidaCard).join("") + "</div></section>";
+      }).join("");
+  }
+
+  function viewFaida(id) {
+    var f = null;
+    FAWAID.forEach(function (x) { if (String(x.id) === String(id)) f = x; });
+    if (!f) return viewNotFound();
+    setTitle(f.title);
+    var p = byId(RESEARCH, f.paper);
+    var i = FAWAID.indexOf(f), prev = FAWAID[i - 1], next = FAWAID[i + 1];
+    app.innerHTML =
+      '<div class="crumbs"><a href="#">الرئيسية</a> / <a href="#fawaid">فوائد</a> / ' + esc(f.title) + "</div>" +
+      '<article class="faida-page">' +
+        '<header class="entry-head"><div class="muted">' + esc(f.group) + "</div><h1>" + esc(f.title) + "</h1></header>" +
+        '<div class="body">' + paragraphs(f.text) + "</div>" +
+        '<section class="block"><h2>المصدر</h2><p class="sources">' + esc(f.source) + "</p>" +
+          (p ? '<p><a href="#' + esc(p.id) + '">صفحة البحث: ' + esc(p.title) + "</a></p>" : "") + "</section>" +
+        '<nav class="pager">' +
+          (prev ? '<a href="#faida-' + esc(prev.id) + '">→ ' + esc(prev.title) + "</a>" : "<span></span>") +
+          (next ? '<a href="#faida-' + esc(next.id) + '">' + esc(next.title) + " ←</a>" : "<span></span>") +
+        "</nav>" +
       "</article>";
   }
 
@@ -399,6 +457,8 @@
     if (!h) viewHome();
     else if (h === "encyclopedia") { section = "encyclopedia"; viewEncyclopedia(); }
     else if (h === "research") { section = "research"; viewResearch(); }
+    else if (h === "fawaid") { section = "fawaid"; viewFawaid(); }
+    else if (h.indexOf("faida-") === 0) { section = "fawaid"; viewFaida(h.slice(6)); }
     else if (h === "about") { section = "about"; viewAbout(); }
     else if (h === "contact") { section = "contact"; viewContact(); }
     else if (h.indexOf("term-") === 0) { section = "encyclopedia"; viewTerm(h.slice(5)); }

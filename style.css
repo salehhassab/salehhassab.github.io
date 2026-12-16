@@ -251,3 +251,14 @@ mark { background: #f6dfa8; color: inherit; border-radius: 3px; padding: 0 2px; 
   .nav.open { display: flex; }
   .paper { grid-template-columns: 1fr; gap: .3rem; }
 }
+
+/* ---------- الفوائد وصفحات الأبحاث ---------- */
+.faida-card { position: relative; }
+.faida-num { font-family: var(--serif); color: var(--accent); font-weight: 700; font-size: 1.1rem; }
+.group-head { border-bottom: 1px solid var(--line); padding-bottom: .4rem; margin-top: 2rem; }
+.paper-page, .faida-page { max-width: 780px; }
+.paper-page h2 { font-size: 1.4rem; margin-top: 1.6rem; }
+.paper-points { padding-inline-start: 1.3rem; }
+.paper-points li { margin-bottom: .6rem; }
+.small { font-size: .9rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
