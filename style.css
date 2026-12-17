@@ -262,3 +262,38 @@ mark { background: #f6dfa8; color: inherit; border-radius: 3px; padding: 0 2px; 
 .paper-points li { margin-bottom: .6rem; }
 .small { font-size: .9rem; }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+:root{--paper:#f8f5ee;--paper-2:#efe9dc;--card:#fffdf8;--ink:#1d2b26;--ink-2:#43514b;--line:#e3dccb;--accent:#0e5a45;--accent-2:#0e5a45;--link:#0e5a45;--gold:#b8893b;--gold-soft:#e6cf9c;--gold-tint:#f4e8cc;--teal-soft:#dcebe4;--head-bg:#0b3d30;--card-dark:#0b3d30;--hero-bg:#f1ead8;--serif:'El Messiri',serif;--sans:'Tajawal',sans-serif;}
+/* ===== التصميم الجديد: ألوان وخطوط ===== */
+body { font-family: var(--sans); }
+h1, h2, h3, .brand-name, .hero-title, .term-title, .paper h3, .letter-head, .faida-num, .stat b { font-family: var(--serif); }
+.site-header { background: var(--head-bg); border-bottom: 3px solid var(--gold); box-shadow: 0 2px 14px rgba(0,0,0,.12); }
+.site-header .brand-name { color: #fff; font-size: 1.35rem; }
+.site-header .brand-sub { color: var(--gold-soft); }
+.brand-mark { background: var(--gold); color: var(--head-bg); font-family: var(--serif); }
+.nav a { color: rgba(255,255,255,.86); }
+.nav a:hover { color: #fff; background: rgba(255,255,255,.08); text-decoration: none; }
+.nav a.active { background: var(--gold); color: var(--head-bg); font-weight: 600; }
+.menu-toggle { color: #fff; border-color: rgba(255,255,255,.3); }
+.hero { position: relative; }
+.hero::before { content:""; position:absolute; inset:-2.5rem -1.25rem 0; z-index:-1; border-radius: 0 0 28px 28px;
+  background-color: var(--hero-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c9b37a' stroke-width='1' opacity='.55'%3E%3Cpath d='M32 4l8 20 20 8-20 8-8 20-8-20-20-8 20-8z'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E"); }
+.hero-title { color: var(--accent); font-size: clamp(2.4rem, 5.5vw, 3.8rem); }
+.hero-sub { color: var(--gold); }
+.hero-card { background: var(--card-dark); border: 1px solid var(--gold); }
+.hero-card .label { color: var(--gold-soft); }
+.hero-card a { color: var(--gold-soft); }
+.stat b { color: var(--gold); }
+.section-head h2 { position: relative; padding-bottom: .35rem; }
+.section-head h2::after { content:""; position:absolute; right:0; bottom:0; width:56px; height:3px; border-radius:2px; background: var(--gold); }
+.card, .paper { border-top: 3px solid transparent; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.card:hover, .paper:hover { transform: translateY(-3px); border-top-color: var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,.08); text-decoration: none; }
+.card .term-title { color: var(--accent); }
+.paper-year { color: var(--gold); }
+.tag { background: var(--teal-soft); color: var(--accent); }
+.tag.warm { background: var(--gold-tint); color: #6b4e16; }
+.btn.primary { background: var(--accent); border-color: var(--accent); }
+.entry-head h1, .paper-page h1, .faida-page h1 { color: var(--accent); }
+.site-footer { background: var(--head-bg); color: rgba(255,255,255,.8); border-top: 3px solid var(--gold); }
+.site-footer .muted { color: var(--gold-soft); }
+a { color: var(--link); }
