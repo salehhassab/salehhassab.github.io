@@ -297,3 +297,6 @@ h1, h2, h3, .brand-name, .hero-title, .term-title, .paper h3, .letter-head, .fai
 .site-footer { background: var(--head-bg); color: rgba(255,255,255,.8); border-top: 3px solid var(--gold); }
 .site-footer .muted { color: var(--gold-soft); }
 a { color: var(--link); }
+
+.brand-logo { width: 64px; height: 64px; display: block; flex: 0 0 auto; }
+.site-header .header-inner { padding-block: .35rem; }
