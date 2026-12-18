@@ -99,53 +99,102 @@
   }
 
   // ---------- الصفحات ----------
+  function shortVenue(v) {
+    return String(v || "").split("،")[0].replace(/\s*\([^)]*\)\s*/g, " ").trim();
+  }
+
+  function paperCard(p) {
+    return '<a class="pcard" href="#' + esc(p.id) + '">' +
+      '<div class="pcard-cover"><span class="pcard-year">' + esc(p.year) + '</span><span>' + esc(shortVenue(p.venue)) + "</span></div>" +
+      '<div class="pcard-body"><h3>' + esc(p.title) + "</h3>" +
+      '<p>' + esc(p.abstract) + "</p></div></a>";
+  }
+
   function viewHome() {
     setTitle("");
-    var featured = TERMS[Math.floor((new Date().getDate()) % Math.max(TERMS.length, 1))];
-    var latest = RESEARCH.slice().sort(function (a, b) { return b.year - a.year; }).slice(0, 2);
-    var fields = {};
-    TERMS.forEach(function (t) { fields[t.field] = 1; });
+    var day = new Date().getDate();
+    var featured = TERMS.length ? TERMS[day % TERMS.length] : null;
+    var faida = FAWAID.length ? FAWAID[day % FAWAID.length] : null;
+    var faidaPaper = faida ? byId(RESEARCH, faida.paper) : null;
+    var latest = RESEARCH.slice().sort(function (a, b) { return b.year - a.year; }).slice(0, 3);
+    var suggest = sortedTerms().slice(0, 4);
+
+    function tile(href, sym, title, n, label) {
+      return '<a class="tile" href="' + href + '"><span class="tile-ic" aria-hidden="true">' + sym + "</span>" +
+        "<h3>" + title + '</h3><b class="tile-n">' + n + "</b><span>" + label + "</span></a>";
+    }
 
     app.innerHTML =
-      '<section class="hero">' +
-        "<div>" +
-          '<h1 class="hero-title">' + esc(SITE.title) + "</h1>" +
-          (SITE.subtitle ? '<p class="hero-sub">' + esc(SITE.subtitle) + "</p>" : "") +
-          '<p class="lead">' + esc(SITE.tagline) + "</p>" +
-          '<form class="search" id="home-search" role="search">' +
-            '<input type="search" id="home-q" placeholder="ابحث عن مدخل… مثل: استعراب، تنصير، مقدسي" aria-label="البحث في الموسوعة">' +
+      '<section class="portal pattern">' +
+        '<div class="portal-inner">' +
+          '<h1 class="portal-title">' + esc(SITE.title) + "</h1>" +
+          '<p class="portal-sub">' + esc(SITE.tagline || SITE.subtitle) + "</p>" +
+          '<form class="portal-search" id="home-search" role="search">' +
+            '<input type="search" id="home-q" placeholder="ابحث عن مصطلح أو بحث أو فائدة…" aria-label="البحث في الموقع">' +
+            '<button type="submit">بحث</button>' +
           "</form>" +
-          '<div class="stats">' +
-            '<div class="stat"><b>' + TERMS.length + "</b><span>مدخلًا</span></div>" +
-            '<div class="stat"><b>' + RESEARCH.length + "</b><span>أبحاث</span></div>" +
-            '<div class="stat"><b>' + FAWAID.length + "</b><span>فائدة</span></div>" +
+          '<div class="portal-hints"><span>مقترحات:</span>' +
+            suggest.map(function (t) { return '<a href="#term-' + esc(t.id) + '">' + esc(t.term) + "</a>"; }).join("") +
           "</div>" +
         "</div>" +
-        (featured ?
-        '<aside class="hero-card">' +
-          '<div class="label">مصطلح اليوم</div>' +
-          "<h3>" + esc(featured.term) + "</h3>" +
-          '<div class="foreign">' + esc(featured.foreign) + "</div>" +
-          "<p>" + esc(featured.summary) + "</p>" +
-          '<a href="#term-' + esc(featured.id) + '">اقرأ المدخل كاملاً ←</a>' +
-        "</aside>" : "") +
       "</section>" +
 
+      '<div class="tiles">' +
+        tile("#research", "۞", "الأبحاث", RESEARCH.length, "بحثًا محكّمًا بخلاصاتها") +
+        tile("#encyclopedia", "۩", "الموسوعة", TERMS.length, "مدخلًا موسوعيًّا") +
+        tile("#fawaid", "✦", "الفوائد", FAWAID.length, "فائدة موثّقة بمصدرها") +
+      "</div>" +
+
       '<div class="section-head"><h2>أحدث الأبحاث</h2><a href="#research">كل الأبحاث ←</a></div>' +
-      latest.map(paperItem).join("") +
+      '<div class="pcards">' + latest.map(paperCard).join("") + "</div>" +
+
+      ((faida || featured) ?
+      '<section class="daily">' +
+        (faida ?
+        '<div class="daily-faida"><div class="daily-label">فائدة اليوم</div>' +
+          '<a class="daily-title" href="#faida-' + esc(faida.id) + '">' + esc(faida.title) + "</a>" +
+          '<blockquote>' + esc(String(faida.text).split(/\n\s*\n/)[0]) + "</blockquote>" +
+          '<div class="daily-src">' + esc(faida.source) + "</div></div>" : "") +
+        (featured ?
+        '<aside class="daily-term"><div class="daily-label">مصطلح اليوم</div>' +
+          "<h3>" + esc(featured.term) + "</h3>" +
+          (featured.foreign ? '<div class="foreign">' + esc(featured.foreign) + "</div>" : "") +
+          "<p>" + esc(featured.summary) + "</p>" +
+          '<a href="#term-' + esc(featured.id) + '">اقرأ المدخل كاملًا ←</a></aside>' : "") +
+      "</section>" : "") +
 
       '<div class="section-head"><h2>من الموسوعة</h2><a href="#encyclopedia">تصفّح الموسوعة ←</a></div>' +
-      '<div class="grid">' + sortedTerms().slice(0, 6).map(termCard).join("") + "</div>" +
-
-      (FAWAID.length ?
-        '<div class="section-head"><h2>فوائد علمية</h2><a href="#fawaid">كل الفوائد ←</a></div>' +
-        '<div class="grid">' + FAWAID.slice(0, 3).map(faidaCard).join("") + "</div>" : "");
+      '<div class="grid">' + sortedTerms().slice(0, 6).map(termCard).join("") + "</div>";
 
     document.getElementById("home-search").addEventListener("submit", function (e) {
       e.preventDefault();
-      encState.q = document.getElementById("home-q").value;
-      encState.letter = "";
-      location.hash = "encyclopedia";
+      var q = document.getElementById("home-q").value.trim();
+      location.hash = q ? "search=" + encodeURIComponent(q) : "encyclopedia";
+    });
+  }
+
+  // ---------- البحث الشامل في الأقسام الثلاثة ----------
+  function viewSearch(raw) {
+    setTitle("نتائج البحث");
+    var q = norm(raw);
+    function hit(parts) { return q && norm(parts.join(" ")).indexOf(q) >= 0; }
+    var ts = sortedTerms().filter(function (t) { return hit([t.term, t.foreign, t.summary, t.body, t.field, t.root]); });
+    var ps = RESEARCH.filter(function (p) { return hit([p.title, p.venue, p.abstract, p.problem, (p.keywords || []).join(" "), (p.ideas || []).join(" ")]); });
+    var fs = FAWAID.filter(function (f) { return hit([f.title, f.text, f.group]); });
+    var total = ts.length + ps.length + fs.length;
+    app.innerHTML =
+      '<div class="crumbs"><a href="#">الرئيسية</a> / البحث</div>' +
+      "<h1>نتائج البحث</h1>" +
+      '<form class="search" id="s-form" role="search"><input type="search" id="s-q" aria-label="البحث في الموقع" value="' + esc(raw) + '"></form>' +
+      '<p class="muted">' + (total ? total + " نتيجة عن «" + esc(raw) + "»" : "") + "</p>" +
+      (total ? "" : '<div class="empty">لا توجد نتائج عن «' + esc(raw) + '». جرّب كلمة أخرى.</div>') +
+      (ts.length ? '<section class="block"><h2>في الموسوعة (' + ts.length + ')</h2><div class="grid">' + ts.map(termCard).join("") + "</div></section>" : "") +
+      (ps.length ? '<section class="block"><h2>في الأبحاث (' + ps.length + ")</h2>" + ps.map(paperItem).join("") + "</section>" : "") +
+      (fs.length ? '<section class="block"><h2>في الفوائد (' + fs.length + ')</h2><div class="grid">' + fs.map(faidaCard).join("") + "</div></section>" : "");
+    document.getElementById("s-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = document.getElementById("s-q").value.trim();
+      if (v) location.hash = "search=" + encodeURIComponent(v);
     });
   }
 
@@ -455,6 +504,7 @@
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
     var section = "home";
     if (!h) viewHome();
+    else if (h.indexOf("search=") === 0) { section = "search"; viewSearch(h.slice(7)); }
     else if (h === "encyclopedia") { section = "encyclopedia"; viewEncyclopedia(); }
     else if (h === "research") { section = "research"; viewResearch(); }
     else if (h === "fawaid") { section = "fawaid"; viewFawaid(); }
@@ -464,6 +514,16 @@
     else if (h.indexOf("term-") === 0) { section = "encyclopedia"; viewTerm(h.slice(5)); }
     else if (byId(RESEARCH, h)) { section = "research"; viewPaper(h); }
     else viewNotFound();
+
+    document.body.classList.toggle("is-home", !h);
+    if (h) {
+      // شريط زخرفي أعلى الصفحات الداخلية، ينتقل إليه مسار التنقل
+      var band = document.createElement("div");
+      band.className = "page-band pattern";
+      var cr = app.querySelector(".crumbs");
+      if (cr) band.appendChild(cr);
+      app.insertBefore(band, app.firstChild);
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll(".nav a"), function (a) {
       a.classList.toggle("active", a.getAttribute("data-route") === section);
