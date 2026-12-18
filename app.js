@@ -430,8 +430,10 @@
       '<section class="about">' +
         "<h1>عن الموقع</h1>" +
         '<p class="bio">' + esc(SITE.bio) + "</p>" +
-        '<h2 style="font-size:1.3rem">التواصل</h2>' +
-        '<p>البريد الإلكتروني: <span dir="ltr">' + esc(SITE.email) + "</span></p>" +
+        (SITE.mission ? "<h2>رسالة الموقع</h2><p>" + esc(SITE.mission) + "</p>" : "") +
+        ((SITE.goals || []).length ? '<h2>أهدافه</h2><ul class="paper-points">' +
+          SITE.goals.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "") +
+        (SITE.method ? "<h2>منهجه</h2><p>" + esc(SITE.method) + "</p>" : "") +
       "</section>";
   }
 

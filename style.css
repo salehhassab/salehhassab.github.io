@@ -402,3 +402,4 @@ body.is-home main { padding-top: 0; }
   .portal-search input { padding: .5rem .8rem; font-size: 1rem; }
 }
 html, body { overflow-x: clip; }
+.about h2 { font-size: 1.35rem; color: var(--accent); margin-top: 1.6rem; }
